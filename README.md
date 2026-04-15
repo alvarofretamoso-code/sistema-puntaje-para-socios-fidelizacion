@@ -31,7 +31,7 @@ Sobre esta consigna es que se abarcó el objetivo y desarrollo del sistema a par
 
 | Ruta | Función | Acceso |
 | :--- | :--- | :--- |
-| `/login` | Iniciar sesión | Clientes |
+| `/login` | Iniciar sesión | Público |
 | `/crear_usuario` | Crear usuario (Cliente) | Público |
 | `/home` | Dashboard de inicio con información de: socios totales, campaña activa, puntos otorgados y descuentos realizados. Menú principal | Clientes |
 | `/campania` | Crear campaña y visualización de historial de campañas. | Clientes |
