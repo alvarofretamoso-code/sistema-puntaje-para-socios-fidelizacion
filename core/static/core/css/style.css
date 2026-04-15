@@ -1,0 +1,228 @@
+@font-face {
+    font-family: 'sourcesanspro';
+    font-weight: 900;
+    src: url(https://design.penpot.app/fonts/sourcesanspro-black.woff) format('woff');
+}
+@font-face {
+    font-family: 'sourcesanspro';
+    font-weight: 300;
+    src: url(https://design.penpot.app/fonts/sourcesanspro-light.woff) format('woff');
+}
+
+a {
+    text-decoration: none;
+}
+
+:root {
+    --color-fondo: #ffffff;
+    --color-cabecera: #b1b2b5;
+    --color-texto: #19403f;
+    --color-boton-violeta: #8e44ad;
+    --color-boton-verde: #c4ce21;
+    --color-boton-rojo: #ad4444;
+}
+
+h1 {
+    font-family: 'sourcesanspro', sans-serif;
+    color: rgb(255, 255, 255);
+    font-size: 42px;
+    font-weight: 900;
+}
+
+h2{
+    font-family: 'sourcesanspro', sans-serif;
+    color: rgba(25, 64, 63, 1);
+    font-size: 36px;
+    font-weight: 300;
+}
+
+
+body {
+    background-color: var(--color-fondo);
+    font-family: "sourcesanspro", sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.contenedor-principal {
+    background: #451fae;
+    border-radius: 45px;
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 20px;
+    align-items: center;
+    
+}
+
+.contenedor-principal h4{
+        font-family: 'sourcesanspro', sans-serif;
+    color: rgb(255, 255, 255);
+    font-size: 30px;
+    font-weight: 900;
+}
+
+.contenedor-titulo{
+    padding: 30px;
+    align-items: center;
+    text-align: center;
+    margin: 0;     
+    line-height: 1; 
+    padding: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.contenedor-principal-2 {
+    background: var(--color-cabecera);
+    width: 100%;
+    max-width: 1140px;
+    padding: 30px;
+    margin-top: 20px;
+    border-radius: 0 0 45px 45px;
+    align-items: center;
+    background-color: #f0f0f0;
+}
+
+
+
+.tarjeta-kpi {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    align-items: center;
+    color: var(--color-texto);
+    flex:1;
+    height: 75px;
+}
+
+.tarjeta-kpi h2{
+    font-family: 'sourcesanspro', sans-serif;
+    margin: 0;
+    font-size: 20px; 
+    font-weight: 300;  
+    line-height: 1.5; 
+}
+
+.tarjeta-kpi h3{
+    font-family: 'sourcesanspro', sans-serif;
+    margin: 0;
+    font-size: 15px; 
+    font-weight: 900;  
+    line-height: 1.2; 
+}
+
+
+.grilla-tarjetas {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px; 
+}
+
+
+.contenedor-principal-2 > .grilla-tarjetas:first-child {
+    margin-top: 0; 
+}
+
+.tarjeta-acciones {
+    background: #ffffff;
+    box-shadow: 4px 4px 4px 0px rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    color: var(--color-texto);
+    box-sizing: border-box;
+    flex: 1;
+    height: 250px;    
+    display: flex;
+    flex-direction:column; 
+    justify-content: center; 
+    align-items: center;     
+    gap: 40px; 
+}
+
+
+
+.grilla-historial {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    align-items: stretch; 
+}
+
+.tarjeta-historial {
+    background: #ffffff;
+    box-shadow: 4px 4px 4px 0px rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    color: var(--color-texto);
+    box-sizing: border-box;
+    flex: 1;
+    display: flex;
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center;     
+    gap: 10px; 
+}
+
+
+.tarjeta-historial button {
+    width: 230px;
+    height: 32px;
+    color: #ffffff; 
+    border: none; 
+    border-radius: 10px; 
+    cursor: pointer; 
+    display: flex;
+    justify-content: center;
+    align-items: center;     
+    font-weight: 900;
+    font-family: 'sourcesanspro', sans-serif;
+}
+
+
+.tarjeta-historial h3{
+    font-family: 'sourcesanspro', sans-serif;
+    margin: 0;
+    font-size: 15px; 
+    font-weight: 300;  
+    line-height: 1.5; 
+}
+
+.tarjeta-acciones button {
+    width: 153px;
+    height: 42px;
+    color: #ffffff; 
+    border: none; 
+    border-radius: 10px; 
+    cursor: pointer; 
+    display: flex;
+    justify-content: center;
+    align-items: center;     
+    font-weight: 900;
+    font-family: 'sourcesanspro', sans-serif;
+}
+
+.btn-violeta {
+    background-color: #8e44ad;
+}
+
+.btn-verde{
+    background-color: #44ad59;
+}
+
+.btn-azul{
+    background-color: #416EC1;
+}
+
+.btn-rojo{
+    background-color: #AD4444;
+}
+
+
+.btn-rojo-c{
+    background-color: #cf0909;
+}

@@ -1,0 +1,129 @@
+@font-face {
+    font-family: 'sourcesanspro';
+    font-weight: 900;
+    src: url(https://design.penpot.app/fonts/sourcesanspro-black.woff) format('woff');
+}
+@font-face {
+    font-family: 'sourcesanspro';
+    font-weight: 300;
+    src: url(https://design.penpot.app/fonts/sourcesanspro-light.woff) format('woff');
+}
+
+:root {
+    --color-fondo: #ffffff;
+    --color-cabecera: #b1b2b5;
+    --color-texto: #19403f;
+    --color-boton-violeta: #8e44ad;
+    --color-boton-verde: #44ad59;
+    --color-boton-rojo: #ad4444;
+    --color-boton-azul: #416EC1;
+    --color-primario-app: #451fae;
+}
+
+body {
+    background-color: var(--color-fondo);
+    font-family: "sourcesanspro", sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column; 
+    align-items: center;    
+    min-height: 100vh;
+    width: 100%;            
+    box-sizing: border-box;
+}
+
+
+.contenedor-principal {
+    background: var(--color-primario-app);
+    border-radius: 45px;
+    width: 100%;
+    max-width: 900px; 
+    margin-top: 20px;
+    padding-bottom: 0;
+    overflow: hidden;
+}
+
+.contenedor-titulo {
+    padding: 30px;
+    text-align: center;
+}
+
+.contenedor-titulo h1 {
+    color: #ffffff;
+    font-size: 42px;
+    margin: 0;
+}
+
+
+.contenedor-principal-2 {
+    background-color: #f0f0f0;
+    width: 100%;
+    padding: 40px;
+    border-radius: 0 0 45px 45px;
+    box-sizing: border-box;
+}
+
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    text-align: left;
+}
+
+.seccion-form h3 {
+    font-weight: 300;
+    color: var(--color-texto);
+    border-bottom: 2px solid var(--color-cabecera);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.campo-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.campo-auth label {
+    font-weight: 900;
+    color: var(--color-texto);
+    font-size: 14px;
+}
+
+
+.campo-auth input {
+    width: 100%;
+    height: 40px;
+    border: 2px solid var(--color-cabecera);
+    border-radius: 10px;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+
+.btn-verde {
+    grid-column: 1 / -1; 
+    background-color: var(--color-boton-verde);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    height: 45px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: 'sourcesanspro', sans-serif;
+    width: 100%;
+    max-width: 300px;
+    margin: 20px auto 0 auto; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.error {
+    color: var(--color-boton-rojo);
+    font-size: 12px;
+    font-weight: 900;
+}

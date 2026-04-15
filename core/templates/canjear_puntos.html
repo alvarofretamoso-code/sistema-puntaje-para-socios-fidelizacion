@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+    <link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<head>
+    <meta charset="UTF-8">
+    <title>Canjear puntos</title>
+    <link rel="stylesheet" href="{% static 'core/css/style_canjear_puntos.css' %}">
+</head>
+<body>
+    <div class="contenedor-principal">
+        <div class="contenedor-titulo">
+            <h1>Canjear Puntos</h1>
+        </div>
+
+        <div class="contenedor-principal-2">
+
+            <section>
+                <form method="GET" action="{% url 'canjear_puntos' %}">
+                    <input type="text" name="buscar" placeholder="DNI o Código de Socio" value="{{ request.GET.buscar }}">
+                    <button type="submit" class="btn-violeta">Buscar</button>
+                    
+                <a href="{% url 'canjear_puntos' %}">
+                    <button type="button" class="btn-gris">Limpiar</button>
+</a>                </form>
+            </section>
+
+            <section>
+                {% if socio_seleccionado %}
+                    <h2>Datos actualizados del socio seleccionado</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th> Nombre </th>
+                                <th> Apellido </th>
+                                <th> Puntos Actuales </th>
+                                <th> Cada punto vale</th>
+                                <th> Descuento total disponible</th>
+                                <th> ¿Cuántos puntos usará el socio?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for socio in socio_seleccionado %}
+                            <tr>
+                                <td>{{ socio.nombre_socio }}</td>
+                                <td>{{ socio.apellido_socio }}</td>
+                                <td>{{ socio.puntos }}</td>
+                                <td> $ {{ valor_por_punto_en_pesos }}</td>
+                                <td> $ {{ total_descuento }}</td>
+                                {% if messages %}
+                <div style="margin-bottom: 20px;">
+                    {% for message in messages %}
+                        {% if message.tags == 'error' %}
+                            <div style="padding: 15px; border: 1px solid red; background-color: #ffe6e6; color: red; border-radius: 5px; margin-bottom: 5px;">
+                                {{ message }}
+                            </div>
+                        {% else %}
+                            <div style="padding: 15px; border: 1px solid green; background-color: #effff0; color: green; border-radius: 5px; margin-bottom: 5px;">
+                                {{ message }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+                                <td>
+                                    <form action="{% url 'canje' socio.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <input type="number" name="monto_compra" step="0.01" required placeholder="Ej: 1500">
+                                        <button type="submit" class="btn-rojo" onclick="return confirm('¿Confirmás el canje de puntos para este socio?');">Canjear Puntos</button>
+                                    </form>
+                                </td>
+                            </tr> 
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% elif request.GET.buscar %}
+                    <p style="color: red; margin-top: 20px;">No se encontró ningún socio.</p>
+                {% endif %}
+            </section>
+            
+        </div>
+    </div>
+</body>
+</html>

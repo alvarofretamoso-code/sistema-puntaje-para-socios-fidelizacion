@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+    <link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<head>
+    <meta charset="UTF-8">
+    <title>Socios</title>
+    <link rel="stylesheet" href="{% static 'core/css/style_socios.css' %}">
+</head>
+<body>
+    <div class="contenedor-principal">
+        <div class="contenedor-titulo">   
+            <h1>Gestión de socios</h1>
+        </div>
+
+        <div class="contenedor-principal-2">
+                <a href="{% url 'ver_socios' %}?descargar=excel" class="btn-verde">
+    Descargar Excel 
+    <img src="{% static 'core/icons/excel.svg' %}" width="15" height="15" alt="icono_excel">
+</a> 
+            <table>
+                <thead>
+                    <tr>
+                        <th> Nombre </th>
+                        <th> Apellido </th>
+                        <th> Celular </th>
+                        <th> DNI </th>
+                        <th> Fecha de Alta </th>
+                        <th> Puntos </th>
+                        <th> Código del Socio </th>
+                        <th> Eliminar socio </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for socio in socios %}
+                        <tr>
+                            <td> {{ socio.nombre_socio }} </td>
+                            <td> {{ socio.apellido_socio }} </td>
+                            <td> {{ socio.celular_socio }} </td>
+                            <td> {{ socio.dni_socio }} </td>
+                            <td> {{ socio.fecha_alta }} </td>
+                            <td> {{ socio.puntos }} </td>
+                            <td> {{ socio.codigo_socio }} </td>
+                            <td>
+                                <form action="{% url 'des_socio' socio.id %}" method="POST" style="display:inline;">
+                                    {% csrf_token %} 
+                                    <button type="submit" class="btn-rojo" onclick="return confirm('¿Estás seguro de eliminar este socio?');">Eliminar Socio</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center;">Todavía no tenés socios registrados.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <br>
+            
+            <a href="{% url 'home' %}" class="btn-gris">Volver</a>
+        </div>
+    </div>
+</body>
+</html>

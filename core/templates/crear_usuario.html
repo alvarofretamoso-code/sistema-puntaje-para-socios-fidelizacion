@@ -1,0 +1,34 @@
+{% load static %} <!DOCTYPE html>
+<html>
+<head>
+    <title>Agregar Socios</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <h1>Agregar socios</h1>
+
+    <section> 
+        <form action="{% url 'crear_usuario' %}" method="POST">
+            {% csrf_token %}  <label> Nombre: </label>
+            <input type ="text" name="nombre_input"> 
+            
+            <label> Apellido: </label>
+            <input type ="text" name="apellido_input">
+
+            <label> DNI: </label>
+            <input type ="text" name="dni_input">
+
+            <label> Email: </label>
+            <input type ="email" name="email_input">
+
+            <label> N° de Celular: </label>
+            <input type ="text" name="celular_input">
+
+            <button type="submit"> Guardar nuevo socio</button>
+
+        </form>
+
+    </section>
+
+    </body>
+</html>

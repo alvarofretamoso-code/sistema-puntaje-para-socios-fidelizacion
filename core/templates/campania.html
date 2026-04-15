@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<head>
+    <title>Campaña</title>
+    <link rel="stylesheet" href="{% static 'core/css/style_campania.css' %}">
+</head>
+<body>
+    <div class="contenedor-principal">
+        <div class="contenedor-titulo">
+            <h1>Campaña</h1>
+        </div>
+
+        <div class="contenedor-principal-2">
+            
+            {% if tiene_campania_activa %}
+            <div class="tarjeta-info">
+    <p><span>CAMPAÑA ACTIVA</span></p>
+    
+    <p>Nombre de Campaña:<br><span>{{ campania_activa.nombre_campania }}</span></p>
+    
+    <p>Precio por punto:<br><span>$ {{ campania_activa.puntos_por_compra }}</span></p>
+    
+    <p>Valor de $ por cada 100 puntos:<br><span>${{campania_activa.peso_por_puntos}}</span></p>
+    
+    <p class="aviso-campania">Solo Puede tener una campaña activa, para editar o borrar la campaña actual consulte la tabla de abajo.</p>
+</div>
+            
+            <h2> Campaña Activa </h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th> Nombre </th>
+                        <th> Costo de 1 punto (en pesos $)</th>
+                        <th>100 puntos equivalen (en pesos $)</th>
+                        <th>¿Activa?</th>
+                        <th>Eliminar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for campania in campanias_todas %}
+                    <tr>
+                        <td> {{ campania.nombre_campania }}</td>
+                        <td> {{ campania.puntos_por_compra }}</td>
+                        <td> {{ campania.peso_por_puntos }}</td>
+                        <td> {{ campania.activa|yesno:"Sí,No" }} </td>
+                        <td>
+                            <form action="{% url 'des_campania' campania.id %}" method="POST" style="display:inline;">
+                                {% csrf_token %} 
+                                <button type="submit">Desactivar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% else %}
+            <div class="tarjeta-info">
+                <p><span>En cada campaña se debe definir:</span></p>
+                
+                <p>1. Nombre de Campaña.</p>
+                
+                <p>2. Cantidad de puntos por total de compra.<br>
+                Por ejemplo: Si 1 punto equivale a un total de $10.00, una compra de $100 pesos equivaldrían 10 puntos.</p>
+                
+                <p>3. Valor de los puntos en $ para su canje.<br>
+                Por ejemplo se define que cada punto vale $1 y al momento de canjear todos los puntos en una compra de $100 y el cliente tiene acumulados 20 puntos, el descuento sera de $20. Dejando un total de $80.00</p>
+            </div>
+
+            <div class="grilla-form">
+            <form action="{% url 'campania' %}" method="POST">
+                {% csrf_token %} 
+                <label> Nombre de la Campaña: </label>
+                <input type ="text" name="campania_input"> 
+                
+                <label> Monto de compra necesario para sumar 1 punto (Ej. $100)</label>
+                <input type ="number" name="costo_puntos_input">
+
+                <label> ¿A cuantos $pesos de descuento equivaldrían 100 puntos? </label>
+                <input type ="number" name="descuento_pesos_puntos_input">
+
+                <button type="submit"> Guardar Campaña</button>
+            </form>
+                    {% if messages %}
+        <ul style="border: 1px solid green; padding: 10px;">
+            {% for message in messages %}
+
+            <li> {{ message }}</li>
+
+            {% endfor %}
+
+        </ul>
+    
+    {% endif %}   
+            </div>
+            {% endif %}
+
+            <h2> Historial de Campañas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th> Nombre </th>
+                        <th> Costo de 1 punto (en pesos $)</th>
+                        <th> 100 puntos equivalen (en pesos $)</th>
+                        <th> Fecha de Alta </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for campania in historico %}
+                    <tr>
+                        <td> {{ campania.nombre_campania }}</td>
+                        <td> {{ campania.puntos_por_compra }}</td>
+                        <td> {{ campania.peso_por_puntos }}</td>
+                        <td> {{ campania.fecha_alta }}</td>
+                    </tr> 
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">Todavía no tenés Campañas registradas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+        </div>
+    </div>
+
+</body>
+</html>

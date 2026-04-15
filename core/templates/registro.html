@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+    <link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Usuario</title>
+    
+    <link rel="stylesheet" href="{% static 'core/css/style_auth.css' %}">
+</head>
+<body class="body-login">
+    <div class="contenedor-principal">
+        
+        <div class="contenedor-titulo">
+            <h1>Creación de usuario</h1>
+        </div>
+        
+        <div class="contenedor-principal-2">
+            <form method="POST" class="form-grid">
+                {% csrf_token %}
+                
+                <div class="seccion-form">
+                    <h3>Datos de Acceso</h3>
+                    {% for field in u_form %}
+                        <div class="campo-auth">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.errors %}
+                                <span class="error">{{ field.errors|striptags }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="seccion-form">
+                    <h3>Datos del Local</h3>
+                    {% for field in c_form %}
+                        <div class="campo-auth">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.errors %}
+                                <span class="error">{{ field.errors|striptags }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn-verde">Crear Cuenta</button>
+            </form>
+        </div>
+        
+    </div>
+</body>
+</html>

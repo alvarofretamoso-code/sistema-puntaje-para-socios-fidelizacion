@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Puntos</title>
+    <link rel="stylesheet" href="{% static 'core/css/style_consulta_socio.css' %}">
+</head>
+<body>
+    <div class="contenedor-principal">
+        <div class="contenedor-titulo">
+            <h1>Consulta tus Puntos</h1>
+        </div>
+
+        <div class="contenedor-principal-2">
+
+                <form method="POST" action="{% url 'consulta_socio' %}" class="form-buscador">
+                    {% csrf_token %}
+                    <input type="text" name="dato_busqueda" placeholder="Ingresá tu DNI o Código" required style="padding: 10px; width: 60%; max-width: 300px; border-radius: 10px; border: 1px solid #ccc;">
+                    <button type="submit" class="btn-violeta">Buscar</button>
+                    
+                    <a href="{% url 'consulta_socio' %}">
+                        <button type="button" class="btn-gris">Limpiar</button>
+                    </a>
+                </form>
+
+            <section style="margin-top: 30px;">
+                {% if error %}
+                    <div style="padding: 15px; border: 1px solid red; background-color: #ffe6e6; color: red; border-radius: 5px; text-align: center; max-width: 400px; margin: 0 auto;">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                {% if socio %}
+                    <h2 style="text-align: center; color: var(--color-texto);">¡Hola, {{ socio.nombre_socio }}!</h2>
+                    
+                    <table style="max-width: 600px; margin: 0 auto;">
+                        <thead>
+                            <tr>
+                                <th> Nombre </th>
+                                <th> Apellido </th>
+                                <th> Puntos Disponibles </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ socio.nombre_socio }}</td>
+                                <td>{{ socio.apellido_socio }}</td>
+                                <td><strong style="font-size: 24px; color: var(--color-boton-violeta);">{{ socio.puntos }}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                {% endif %}
+            </section>
+            
+        </div>
+    </div>
+</body>
+</html>

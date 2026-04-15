@@ -1,0 +1,90 @@
+{% load static %} <!DOCTYPE html>
+<html>
+    <link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<head>
+    <title>Agregar socio</title>
+    <link rel="stylesheet" href="{% static 'core/css/style_add_socios.css' %}">
+</head>
+<body>
+    <div class="contenedor-principal">
+        <div class="contenedor-titulo">
+    <h1>AGREGAR SOCIO</h1>
+        </div>
+
+    <div class="contenedor-principal-2"> 
+        
+        <div class="grilla-form">
+            <form action="{% url 'agregar_socios' %}" method="POST">
+                {% csrf_token %}  
+                
+                <div class="contenedor-3">
+                <label> Nombre</label>
+                <div class="input-con-icono">
+                <img src="{% static 'core/icons/icono_socio_n_a.png' %}" alt="icono">
+                <input type ="text" name="nombre_input"> 
+                </div>
+                
+                <label> Apellido</label>
+                <div class="input-con-icono">
+                <img src="{% static 'core/icons/icono_socio_n_a.png' %}" alt="icono">
+                <input type ="text" name="apellido_input">
+                </div>
+                </div>
+
+
+                <div class="contenedor-3">
+                <label> DNI</label>
+                <div class="input-con-icono">
+                <img src="{% static 'core/icons/icon_dni.png' %}" alt="icono">
+                <input type ="text" name="dni_input">
+                
+                </div>
+                <label> Email</label>
+                <div class="input-con-icono">
+                <img src="{% static 'core/icons/icon_email.png' %}" alt="icono">
+                <input type ="email" name="email_input">
+                </div>
+                </div>
+
+
+
+                <div class="contenedor-3">
+                <label> N° de Celular</label>
+                <div class="input-con-icono">
+                <img src="{% static 'core/icons/icon_cel.png' %}" alt="icono">
+                <input type ="text" name="celular_input">
+                </div>
+                </div>
+
+            <div class="contenedor-4">
+            <button type="submit"> Guardar nuevo socio</button>
+            
+            <a href="{% url 'home' %}" style="width: 100%; max-width: 300px;">
+                <button type="button" style="background-color: #5e44ad;">Volver</button>
+            </a>
+        </div>
+
+            </form>
+        </div>
+
+    
+
+    {% if messages %}
+        <div style="margin-top: 20px; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; text-align: center;">
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <div style="padding: 15px; border: 1px solid #ad4444; background-color: #ffe6e6; color: #ad4444; border-radius: 10px; margin-bottom: 10px; font-weight: 900;">
+                        {{ message }}
+                    </div>
+                {% else %}
+                    <div style="padding: 15px; border: 1px solid #44ad59; background-color: #effff0; color: #44ad59; border-radius: 10px; margin-bottom: 10px; font-weight: 900;">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+</div>
+    </body>
+</html>

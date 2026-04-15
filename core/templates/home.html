@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <link rel="shortcut icon" type="image/png" href="{% static 'core/img/sp_favicon.png' %}"/>
+<head>
+    <title>Home</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+
+<body>
+    <div class="contenedor-principal">
+
+        <div class="contenedor-titulo"> 
+            <h1>{{ user.clientes.nombre_local_cliente }}</h1>
+            <h4>¡Hola {{user.first_name}}!</h4>
+        </div>
+
+        <div class="contenedor-principal-2">
+            
+            <div class="grilla-tarjetas">
+                <div class="tarjeta-kpi">
+                    <img src="{% static 'core/icons/personitas.png' %}" width="30" height="23.44" alt="icon_socios_conteo">
+                    <h2>Cantidad de socios:</h2> 
+                    <h3>{{ total_agregados }}</h3>
+                </div>
+
+                <div class="tarjeta-kpi">
+                    <img src="{% static 'core/icons/campa.png' %}" width="30" height="23.44" alt="icon_camp_activa">
+                    <h2>Campaña Activa </h2>
+                    <h3>{{ campania }}</h3>
+                </div>
+
+                <div class="tarjeta-kpi">
+                    <img src="{% static 'core/icons/star.png' %}" width="27" height="27" alt="puntos_otorgados">
+                    <h2>Total de puntos otorgados</h2>
+                    <h3>{{ total_puntos }}</h3>
+                </div>
+                
+                <div class="tarjeta-kpi">
+                    <img src="{% static 'core/icons/offer.png' %}" width="27" height="27" alt="puntos_otorgados">
+                    <h2>Total de descuentos:</h2>
+                    <h3>${{ total_descuentos }}</h3>
+                </div>
+            </div>
+
+            <div class="grilla-tarjetas">
+                <div class="tarjeta-acciones buttons">
+                    <img src="{% static 'core/icons/ag_socio.png' %}" width="86" height="86" alt="puntos_otorgados">
+                    <a href="{% url 'agregar_socios' %}">                
+                        <button type="button" class="btn-violeta">Agregar Socios</button>
+                    </a>
+                </div>
+
+                <div class="tarjeta-acciones buttons">
+                    <img src="{% static 'core/icons/add_camp.png' %}" width="86" height="86" alt="puntos_otorgados">
+                    <a href="{% url 'campania' %}">
+                        <button type="button" class="btn-verde">Campaña</button>
+                    </a>
+                </div>
+
+                {% if campania_activa %}
+                <div class="tarjeta-acciones buttons">
+                    <img src="{% static 'core/icons/add_p.png' %}" width="86" height="86" alt="puntos_otorgados">
+                    <a href="{% url 'sumar_puntos' %}">
+                        <button type="button" class="btn-azul">Sumar Puntos</button>
+                    </a>
+                </div>
+
+                <div class="tarjeta-acciones buttons">
+                    <img src="{% static 'core/icons/offert_ico.png' %}" width="86" height="86" alt="puntos_otorgados">
+                    <a href="{% url 'canjear_puntos' %}">
+                        <button type="button" class="btn-rojo">Canjear Puntos</button>
+                    </a>
+                </div>
+                {% endif %}
+            </div> 
+
+            <div class="grilla-historial">
+                <div class ="tarjeta-historial">
+                    <h3>Ver Socios</h3>
+                    <a href="{% url 'ver_socios' %}">
+                        <button type="button" class="btn-violeta">Gestión de socios</button>
+                    </a>
+                </div>
+
+            
+
+                <div class ="tarjeta-historial">
+                    <h3>Historial de puntos</h3>
+                    <a href="{% url 'ver_historico_puntos' %}">
+                        <button type="button" class="btn-azul">Ver</button>
+                    </a>
+                </div>
+
+                 <div class ="tarjeta-historial">
+                    <h3>Historial de canjes</h3>
+                    <a href="{% url 'ver_historico_canjes' %}">
+                        <button type="button" class="btn-rojo">Ver</button>
+                    </a>
+            
+
+        </div>
+        
+        </div>
+        <br>
+        <br>
+                <div class ="tarjeta-historial">
+            <form action="{% url 'logout' %}" method="POST" style="display: inline;">
+    {% csrf_token %}
+    
+    <button type="submit" class="btn-rojo-c">Cerrar Sesión</button>
+                </div>
+            </div>
+    </div> 
+</body>
+</html>
