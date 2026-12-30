@@ -17,6 +17,15 @@
         </div>
         
         <div class="contenedor-principal-2">
+            {% if messages %}
+                <div style="margin-bottom: 20px;">
+                    {% for message in messages %}
+                        <div style="padding: 15px; border: 1px solid red; background-color: #ffe6e6; color: red; border-radius: 5px; margin-bottom: 5px;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
             <form method="POST" class="form-grid">
                 {% csrf_token %}
                 

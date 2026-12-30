@@ -1,16 +1,38 @@
+from decimal import Decimal, InvalidOperation
+import io
 from django.shortcuts import render, redirect, get_object_or_404
 from .models  import Socios, Campanias, Canjes, Transacciones
 from .form import ClienteRegistroForm, UserRegistroForm
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.contrib import messages
 from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.db.models import Q, CharField, Sum
 from django.db.models.functions import Cast 
-from decimal import Decimal
-from mi_sitio.db_manager import consulta_historico_canjes, consulta_historico_puntos, consulta_reporte_socios
 from django.http import HttpResponse
-import io
+from mi_sitio.db_manager import consulta_historico_canjes, consulta_historico_puntos, consulta_reporte_socios
+
+CONSULTA_MAX_INTENTOS = 10
+CONSULTA_VENTANA_SEGUNDOS = 300
+
+
+def _parse_decimal(valor):
+    try:
+        numero = Decimal(str(valor).strip().replace(',', '.'))
+    except (InvalidOperation, AttributeError, TypeError, ValueError):
+        return None
+    if not numero.is_finite():
+        return None
+    return numero
+
+
+def _get_client_ip(request):
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR', 'unknown')
+
 
 #--funcion de crear usuario(cliente)
 def crear_usuario(request):
@@ -19,15 +41,19 @@ def crear_usuario(request):
         c_form = ClienteRegistroForm(request.POST)
 
         if u_form.is_valid() and c_form.is_valid():
-            user = u_form.save(commit=False)
-            user.set_password(u_form.cleaned_data['password'])
-            user.save()
+            try:
+                with transaction.atomic():
+                    user = u_form.save(commit=False)
+                    user.set_password(u_form.cleaned_data['password'])
+                    user.save()
 
-            cliente = c_form.save(commit=False)
-            cliente.usuario = user
-            cliente.save()
-
-            return redirect('login')
+                    cliente = c_form.save(commit=False)
+                    cliente.usuario = user
+                    cliente.save()
+            except IntegrityError:
+                messages.error(request, "El usuario o el local ya se encuentran registrados.")
+            else:
+                return redirect('login')
     else:
         u_form = UserRegistroForm()
         c_form = ClienteRegistroForm()
@@ -222,31 +248,48 @@ def des_socio (request, id_socio):
 @login_required
 def sumatoria (request, id_socio):
     if request.method == 'POST':
-        campania_activa = Campanias.objects.filter(id_cliente=request.user.clientes, activa=True).first()
-        monto_gastado = float(request.POST.get('monto_compra', 0))
-        costo_punto = campania_activa.puntos_por_compra
-        total = Decimal(monto_gastado/costo_punto)
-        puntos_socio = get_object_or_404(Socios, id=id_socio, id_cliente=request.user.clientes)
-        dni = puntos_socio.dni_socio
-        puntos_socio.puntos += total
+        with transaction.atomic():
+            campania_activa = Campanias.objects.select_for_update().filter(
+                id_cliente=request.user.clientes, activa=True
+            ).first()
+            if not campania_activa:
+                messages.error(request, "No hay una campaña activa para sumar puntos.")
+                return redirect('sumar_puntos')
 
-        if total > 0:
-            puntos_socio.save()
-            nuevo_registro_transaccion = Transacciones (
-                    total_compra = monto_gastado,
-                    puntos_sumados = total,
-                    dni_socio =  puntos_socio,
-                    id_cliente = request.user.clientes,
-                    nombre_campania = campania_activa  
-                )
-            nuevo_registro_transaccion.save()
+            puntos_socio = get_object_or_404(
+                Socios.objects.select_for_update(),
+                id=id_socio,
+                id_cliente=request.user.clientes,
+                activo=True,
+            )
+            dni = puntos_socio.dni_socio
+
+            monto_gastado = _parse_decimal(request.POST.get('monto_compra'))
+            costo_punto = _parse_decimal(campania_activa.puntos_por_compra)
+
+            if monto_gastado is None or monto_gastado <= 0 or costo_punto is None or costo_punto <= 0:
+                messages.error(request, "Error. Datos ingresados inválidos")
+                return redirect(f'/sumar_puntos/?buscar={dni}')
+
+            total = (monto_gastado / costo_punto).quantize(Decimal('0.01'))
+            if total <= 0:
+                messages.error(request, "Error. Datos ingresados inválidos")
+                return redirect(f'/sumar_puntos/?buscar={dni}')
+
+            puntos_socio.puntos += total
+            puntos_socio.save(update_fields=['puntos'])
+            Transacciones.objects.create(
+                total_compra=float(monto_gastado),
+                puntos_sumados=total,
+                dni_socio=puntos_socio,
+                id_cliente=request.user.clientes,
+                nombre_campania=campania_activa,
+            )
 
             messages.success(request, "¡Puntos Sumados correctamente!")
             return redirect(f'/sumar_puntos/?buscar={dni}')
-        
-        else: 
-            messages.error(request, "Error.Datos ingresados inválidos")
-            return redirect(f'/sumar_puntos/?buscar={dni}')
+
+    return redirect('sumar_puntos')
 
 
 
@@ -285,7 +328,7 @@ def error_no_c (request):
 def canjear_puntos (request):
     socios_filtrados = None
     valor_un_punto = Decimal('0.00')
-    consulta = request.GET.get('buscar')
+    consulta = request.GET.get('buscar', '').strip()
     socios_cliente= Socios.objects.filter(id_cliente = request.user.clientes,activo=True)
     campania_activa = Campanias.objects.filter(id_cliente=request.user.clientes, activa=True).first()
 
@@ -295,15 +338,15 @@ def canjear_puntos (request):
                         dni_socio_txt=Cast('dni_socio', CharField())
                     ).filter(
                         Q(dni_socio_txt__iexact=consulta) |
-                        Q(codigo_socio__icontains=consulta)
+                        Q(codigo_socio__iexact=consulta)
                     )
-            campania_activa = Campanias.objects.filter(id_cliente=request.user.clientes, activa=True).first()
-            if campania_activa:
-                valor_un_punto = Decimal(campania_activa.peso_por_puntos) / 100
-                for socio in socios_filtrados:
-                    total_descuento = socio.descuento_en_pesos = Decimal(socio.puntos) * valor_un_punto
-                    total_des_dec = Decimal(str(total_descuento)).quantize(Decimal('0.01'))
-                    return render (request, "canjear_puntos.html", {
+            valor_cien_puntos = _parse_decimal(campania_activa.peso_por_puntos) or Decimal('0')
+            valor_un_punto = valor_cien_puntos / Decimal('100')
+            socio = socios_filtrados.first()
+            if socio:
+                total_descuento = Decimal(socio.puntos) * valor_un_punto
+                total_des_dec = total_descuento.quantize(Decimal('0.01'))
+                return render (request, "canjear_puntos.html", {
                     'socio_seleccionado' : socios_filtrados,
                     'valor_por_punto_en_pesos': valor_un_punto,
                     'total_descuento' : total_des_dec
@@ -319,33 +362,58 @@ def canjear_puntos (request):
 @login_required
 def canje (request, id_socio):
     if request.method == 'POST':
-        campania_activa = Campanias.objects.filter(id_cliente=request.user.clientes, activa=True).first()
-        puntos_a_canjear = Decimal(request.POST.get('monto_compra', 0))
-        socio = get_object_or_404(Socios, id=id_socio, id_cliente=request.user.clientes, activo=True)
-        dni = socio.dni_socio
-        puntos_socio = socio.puntos
-        if puntos_a_canjear <= puntos_socio and puntos_a_canjear > 0:
-            valor_cien_puntos_campania = Decimal(campania_activa.peso_por_puntos)
-            descuento_a_realizar = puntos_a_canjear * valor_cien_puntos_campania
-            total = descuento_a_realizar/Decimal('100')
-            totales =total.quantize(Decimal('0.01'))
-            socio.puntos -= puntos_a_canjear
-            socio.save()
-            nuevo_registro_canje = Canjes (
-                puntos_canjeados = puntos_a_canjear,
-                dinero_descuento = totales,
-                nombre_campania_id = campania_activa.id,
-                dni_socio =  socio,
-                id_cliente = request.user.clientes
+        with transaction.atomic():
+            campania_activa = Campanias.objects.select_for_update().filter(
+                id_cliente=request.user.clientes, activa=True
+            ).first()
+            if not campania_activa:
+                messages.error(request, "No hay una campaña activa para canjear puntos.")
+                return redirect('canjear_puntos')
+
+            socio = get_object_or_404(
+                Socios.objects.select_for_update(),
+                id=id_socio,
+                id_cliente=request.user.clientes,
+                activo=True,
             )
-            nuevo_registro_canje.save()
+            dni = socio.dni_socio
 
+            puntos_a_canjear = _parse_decimal(request.POST.get('monto_compra'))
+            if puntos_a_canjear is None or puntos_a_canjear <= 0:
+                messages.error(request, "Error. Datos ingresados inválidos")
+                return redirect(f'/canjear_puntos/?buscar={dni}')
 
-            messages.success(request, f"¡Exito! El soci canjeo {puntos_a_canjear} puntos por un descuento total de ${totales}")
-            return redirect(f'/canjear_puntos/?buscar={dni}')
-        else:
-            messages.error(request, "Puntos insuficientes.")
-            return redirect(f'/canjear_puntos/?buscar={dni}')
+            puntos_a_canjear = puntos_a_canjear.quantize(Decimal('0.01'))
+            if puntos_a_canjear <= 0:
+                messages.error(request, "Error. Datos ingresados inválidos")
+                return redirect(f'/canjear_puntos/?buscar={dni}')
+
+            puntos_socio = socio.puntos
+            if puntos_a_canjear <= puntos_socio:
+                valor_cien_puntos_campania = _parse_decimal(campania_activa.peso_por_puntos)
+                if valor_cien_puntos_campania is None or valor_cien_puntos_campania <= 0:
+                    messages.error(request, "Error. Datos de campaña inválidos")
+                    return redirect(f'/canjear_puntos/?buscar={dni}')
+                descuento_a_realizar = puntos_a_canjear * valor_cien_puntos_campania
+                total = descuento_a_realizar/Decimal('100')
+                totales =total.quantize(Decimal('0.01'))
+                socio.puntos -= puntos_a_canjear
+                socio.save(update_fields=['puntos'])
+                Canjes.objects.create(
+                    puntos_canjeados=puntos_a_canjear,
+                    dinero_descuento=float(totales),
+                    nombre_campania_id=campania_activa.id,
+                    dni_socio=socio,
+                    id_cliente=request.user.clientes,
+                )
+
+                messages.success(request, f"¡Exito! El socio canjeó {puntos_a_canjear} puntos por un descuento total de ${totales}")
+                return redirect(f'/canjear_puntos/?buscar={dni}')
+            else:
+                messages.error(request, "Puntos insuficientes.")
+                return redirect(f'/canjear_puntos/?buscar={dni}')
+
+    return redirect('canjear_puntos')
 
 
 #--funcion de consulta a historial de canjes
@@ -399,52 +467,44 @@ def ver_historico_puntos(request):
 def consulta_socio(request):
     socio_encontrado = None
     mensaje_error = None
+    estado = 200
 
     if request.method == 'POST':
-        dato_ingresado = request.POST.get('dato_busqueda')
-
-        if dato_ingresado:
+        clave_intentos = f"consulta_socio_intentos:{_get_client_ip(request)}"
+        if cache.add(clave_intentos, 1, timeout=CONSULTA_VENTANA_SEGUNDOS):
+            intentos = 1
+        else:
             try:
-                socio_encontrado = Socios.objects.get(
-                    Q(dni_socio=dato_ingresado) | Q(codigo_socio=dato_ingresado),
-                    activo=True,
-                    eliminado=False 
-                )
-            except Socios.DoesNotExist:
-                mensaje_error = "No encontramos ningún socio con ese DNI o Código."
-            except Socios.MultipleObjectsReturned:
-                mensaje_error = "Hay un problema con tus datos. Por favor, hablá con el cajero."
+                intentos = cache.incr(clave_intentos)
+            except ValueError:
+                cache.set(clave_intentos, 1, timeout=CONSULTA_VENTANA_SEGUNDOS)
+                intentos = 1
+
+        if intentos > CONSULTA_MAX_INTENTOS:
+            mensaje_error = "Demasiados intentos. Esperá unos minutos antes de volver a consultar."
+            estado = 429
+        else:
+            dato_ingresado = (request.POST.get('dato_busqueda') or '').strip()
+
+            if dato_ingresado:
+                filtro = Q(codigo_socio__iexact=dato_ingresado)
+                if dato_ingresado.isdigit():
+                    filtro |= Q(dni_socio=int(dato_ingresado))
+                try:
+                    socio_encontrado = Socios.objects.get(
+                        filtro,
+                        activo=True,
+                        eliminado=False 
+                    )
+                except Socios.DoesNotExist:
+                    mensaje_error = "No encontramos ningún socio con ese DNI o Código."
+                except Socios.MultipleObjectsReturned:
+                    mensaje_error = "Hay un problema con tus datos. Por favor, hablá con el cajero."
 
     return render(request, 'consulta_socio.html', {
         'socio': socio_encontrado,
         'error': mensaje_error
-    })
-
-
-#--funcion de consulta publica a puntos (socio-ingresa dni /codigo -> muestra puntos disponibles)
-def consulta_publica_puntos(request):
-    socio_encontrado = None
-    mensaje_error = None
-
-    if request.method == 'POST':
-        dato_ingresado = request.POST.get('dato_busqueda')
-
-        if dato_ingresado:
-            try:
-                socio_encontrado = Socios.objects.get(
-                    Q(dni_socio=dato_ingresado) | Q(codigo_socio=dato_ingresado),
-                    activo=True,
-                    eliminado=False 
-                )
-            except Socios.DoesNotExist:
-                mensaje_error = "No encontramos ningún socio con ese DNI o Código."
-            except Socios.MultipleObjectsReturned:
-                mensaje_error = "Hay un problema con tus datos. Por favor, hablá con el cajero."
-
-    return render(request, 'consulta_puntos.html', {
-        'socio': socio_encontrado,
-        'error': mensaje_error
-    })
+    }, status=estado)
 
 
 

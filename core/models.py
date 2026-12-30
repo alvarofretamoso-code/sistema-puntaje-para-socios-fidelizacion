@@ -1,7 +1,8 @@
-from django.db import models
-from django.contrib.auth.models import User
+from decimal import Decimal
 import string
 import random
+from django.db import models
+from django.contrib.auth.models import User
 
 # Create your models here.
 
@@ -20,16 +21,28 @@ class Clientes(models.Model):
 
 class Socios(models.Model):
     id_cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE)
-    dni_socio = models.IntegerField(unique=True)
+    dni_socio = models.IntegerField()
     nombre_socio = models.CharField(max_length=100)
     apellido_socio = models.CharField(max_length=100)
-    email_socio = models.CharField(max_length=100, unique=True)
+    email_socio = models.CharField(max_length=100)
     celular_socio = models.CharField(max_length=100)
     fecha_alta = models.DateTimeField(auto_now_add=True)
     activo = models.BooleanField(default=True)
     eliminado = models.BooleanField(default=False)
     puntos = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     codigo_socio = models.CharField(max_length=6, unique=True, editable=False, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['id_cliente', 'dni_socio'],
+                name='unique_socio_dni_por_cliente',
+            ),
+            models.UniqueConstraint(
+                fields=['id_cliente', 'email_socio'],
+                name='unique_socio_email_por_cliente',
+            ),
+        ]
 
     def generar_codigo_unico(self):
         caracteres = string.ascii_uppercase + string.digits
@@ -60,7 +73,7 @@ class Campanias (models.Model):
 class Transacciones(models.Model):
     dni_socio = models.ForeignKey(Socios, on_delete = models.CASCADE)
     total_compra = models.FloatField()
-    puntos_sumados = models.IntegerField()
+    puntos_sumados = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0'))
     fecha_transaccion = models.DateTimeField(auto_now_add=True)
     activo = models.BooleanField(default=True)
     eliminado = models.BooleanField(default=False)
@@ -71,7 +84,7 @@ class Transacciones(models.Model):
 class Canjes (models.Model):
     id_cliente = models.ForeignKey(Clientes, on_delete=models.CASCADE, null=True, blank=True)
     dni_socio = models.ForeignKey(Socios, on_delete = models.CASCADE)
-    puntos_canjeados = models.IntegerField()
+    puntos_canjeados = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0'))
     dinero_descuento = models.FloatField()
     fecha_transaccion = models.DateTimeField(auto_now_add=True)
     nombre_campania = models.ForeignKey(Campanias, on_delete = models.CASCADE)
